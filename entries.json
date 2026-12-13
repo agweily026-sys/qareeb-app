@@ -1,0 +1,5 @@
+[
+  { "path": "/merchant", "name": "التاجر" },
+  { "path": "/captain", "name": "الكابتن" },
+  { "path": "/admin", "name": "الإدارة" }
+]

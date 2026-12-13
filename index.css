@@ -1,0 +1,84 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  overscroll-behavior: none;
+}
+
+:root {
+  --color-bg: 255 255 255;
+  --color-primary: 15 81 50;
+  --color-secondary: 243 245 244;
+  --font-main: 'Cairo';
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+/* Glossy white — a bright, softly-lit page instead of flat matte white. */
+html, body {
+  font-family: var(--font-main), 'Cairo', system-ui, sans-serif;
+  font-size: 16px;
+  color: #17211c;
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(900px 460px at 88% -10%, rgb(var(--color-primary) / 0.075), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(760px 420px at 4% 0%, rgb(var(--color-primary) / 0.05), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, #ffffff 0%, #ffffff 42%, #f7faf8 100%);
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display { font-family: var(--font-main), 'Cairo', sans-serif; }
+
+::-webkit-scrollbar { display: none; }
+html { scrollbar-width: none; }
+
+input, select, textarea, button { font-family: inherit; font-size: 16px; }
+
+/* Cards: white with a soft top sheen and a light, warm shadow. */
+.card {
+  position: relative;
+  background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 58%, #f8fbf9 100%);
+  background-color: #ffffff;
+  border: 1px solid rgb(var(--color-primary) / 0.07);
+  border-radius: 1.25rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgb(var(--color-primary) / 0.05),
+    0 14px 30px -22px rgb(var(--color-primary) / 0.55);
+}
+
+/* Extra-glossy surface for hero panels and the sign-in / signup cards. */
+.gloss {
+  background-image: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.92) 46%, #f4f9f6 100%);
+  background-color: #ffffff;
+  border: 1px solid rgb(var(--color-primary) / 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 4px rgb(var(--color-primary) / 0.04),
+    0 18px 36px -26px rgb(var(--color-primary) / 0.6);
+}
+
+.field {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 0.9rem;
+  border: 1.5px solid #e3e8e5;
+  background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 70%, #fafcfb 100%);
+  background-color: #fff;
+  padding: 0.7rem 0.9rem;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.field:focus { border-color: rgb(var(--color-primary)); box-shadow: 0 0 0 4px rgb(var(--color-primary) / 0.12); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+
+.leaflet-container { font-family: inherit; z-index: 0; }

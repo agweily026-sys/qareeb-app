@@ -1,0 +1,162 @@
+{
+  "collections": {
+    "governorates": {
+      "create": { "by": ["owner", "role:manager@team"], "in": "any" },
+      "update": [{ "by": ["owner", "role:manager@team"], "fields": ["name_ar", "name_en", "image", "default_delivery_fee", "sort", "is_active", "slug"] }],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "zones": {
+      "create": { "by": ["owner", "role:manager@team"], "in": "any" },
+      "update": [{ "by": ["owner", "role:manager@team"], "fields": ["governorate_id", "name", "delivery_fee", "estimated_time", "is_active"] }],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "districts": {
+      "create": { "by": ["owner", "role:manager@team"], "in": "any" },
+      "update": [{ "by": ["owner", "role:manager@team"], "fields": ["zone_id", "name", "is_active", "governorate_id"] }],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "categories": {
+      "create": { "by": ["owner", "role:manager@team"], "in": "any" },
+      "update": [{ "by": ["owner", "role:manager@team"], "fields": ["name", "image", "mode", "icon", "sort", "is_active", "slug"] }],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "ctas": {
+      "create": { "by": ["owner", "role:manager@team"], "in": "any" },
+      "update": [{ "by": ["owner", "role:manager@team"], "fields": ["text", "link", "color", "sort", "is_active"] }],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "app_config": {
+      "create": { "by": ["owner", "role:manager@team"], "in": "any" },
+      "update": [{ "by": ["owner", "role:manager@team"], "fields": ["team_gid", "users_gid"] }],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "settings": {
+      "create": { "by": ["owner", "role:manager@team"], "in": "any" },
+      "update": [{ "by": ["owner", "role:manager@team"], "fields": ["otp_required", "orders_blocked_all", "multi_store_cart", "brand_name", "brand_name_en", "brand_tagline", "brand_logo", "brand_color", "brand_font", "delete_account_link", "customer_auto_approve", "google_customer_login", "registration_open", "banner_mode", "banner_position", "banner_delay"] }],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "stores": {
+      "create": { "by": "role:merchant@users", "in": "@users", "require": { "suspended": false } },
+      "update": [
+        { "by": "signed-in", "when": { "owner_id": "$caller" }, "fields": ["name", "category_id", "phone", "description", "governorate_id", "address", "lat", "lng", "logo", "is_open", "closed_note", "delivery_type", "delivery_fee", "fee_base", "fee_per_km", "sections"] },
+        { "by": ["owner", "role:manager@team"], "fields": ["name", "category_id", "phone", "description", "governorate_id", "address", "lat", "lng", "logo", "is_open", "closed_note", "delivery_type", "delivery_fee", "fee_base", "fee_per_km", "sections", "owner_id", "suspended", "is_demo", "orders_blocked", "is_private", "sub_price", "sub_start", "sub_end", "trial_days", "renew_notice_at"] }
+      ],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "products": {
+      "create": { "by": "role:merchant@users", "in": "@users", "require": { "owner_id": "$caller" } },
+      "update": [
+        { "by": "signed-in", "when": { "owner_id": "$caller" }, "fields": ["name", "price", "old_price", "image", "available", "description", "section_id", "action_label"] },
+        { "by": ["owner", "role:manager@team"], "fields": ["name", "price", "old_price", "image", "available", "description", "section_id", "action_label", "store_id", "owner_id"] }
+      ],
+      "delete": [{ "by": "signed-in", "when": { "owner_id": "$caller" } }, { "by": ["owner", "role:manager@team"] }]
+    },
+    "orders": {
+      "create": { "by": "role:customer@users", "in": "@users", "require": { "status": "new", "customer_id": "$caller" } },
+      "update": [
+        { "by": "signed-in", "when": { "merchant_id": "$caller", "status": "new" }, "to": { "status": ["confirmed", "rejected"] } },
+        { "by": "signed-in", "when": { "merchant_id": "$caller", "status": "confirmed" }, "to": { "prep_stage": ["received", "preparing", "ready"] }, "fields": ["prep_at"] },
+        { "by": ["owner", "role:manager@team"], "when": { "status": "new" }, "to": { "status": ["confirmed", "rejected"] } },
+        { "by": "signed-in", "when": { "customer_id": "$caller", "status": "delivered" }, "to": { "status": ["completed"] } },
+        { "by": "signed-in", "when": { "customer_id": "$caller", "status": "new" }, "to": { "status": ["canceled"], "canceled_by_role": ["customer"] }, "fields": ["cancel_reason", "canceled_at", "prev_status"] },
+        { "by": "signed-in", "when": { "customer_id": "$caller", "status": "confirmed" }, "to": { "status": ["canceled"], "canceled_by_role": ["customer"] }, "fields": ["cancel_reason", "canceled_at", "prev_status"] },
+        { "by": ["owner", "role:manager@team"], "fields": ["status", "prev_status", "cancel_reason", "canceled_by_role", "canceled_at", "restored_at", "captain_id", "captain_name", "captain_phone", "prep_stage", "prep_at"] }
+      ],
+      "delete": [{ "by": ["owner", "role:manager@team"] }],
+      "freeze": { "status": { "in": ["completed", "rejected"] } },
+      "stamp": { "canceled_by_name": { "value": "callerName", "on": { "status": "canceled" } } }
+    },
+    "notifications": {
+      "create": { "by": "signed-in", "in": "any", "require": { "from_id": "$caller" } },
+      "update": [],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "ratings": {
+      "create": { "by": "signed-in", "in": "any", "require": { "from_id": "$caller" } },
+      "update": [],
+      "delete": [{ "by": ["owner", "role:manager@team"] }],
+      "bounds": { "stars": { "min": 1, "max": 5 } }
+    },
+    "rx_orders": {
+      "create": { "by": "role:customer@users", "in": "@users", "require": { "status": "new", "customer_id": "$caller" } },
+      "update": [
+        { "by": "signed-in", "when": { "merchant_id": "$caller", "status": "new" }, "fields": ["price", "price_at"] },
+        { "by": "signed-in", "when": { "customer_id": "$caller", "status": "new" }, "to": { "status": ["confirmed", "rejected"] } },
+        { "by": ["owner", "role:manager@team"], "fields": ["price", "price_at"] },
+        { "by": ["owner", "role:manager@team"], "when": { "status": "new" }, "to": { "status": ["confirmed", "rejected"] } }
+      ],
+      "delete": [],
+      "freeze": { "status": { "in": ["confirmed", "rejected"] } }
+    },
+    "bookings": {
+      "create": { "by": "role:customer@users", "in": "@users", "require": { "status": "new", "customer_id": "$caller" } },
+      "update": [
+        { "by": "signed-in", "when": { "owner_id": "$caller" }, "to": { "status": ["confirmed_phone", "booked", "rejected"] } },
+        { "by": ["owner", "role:manager@team"], "when": { "status": "new" }, "to": { "status": ["confirmed_phone", "booked", "rejected"] } }
+      ],
+      "delete": [],
+      "freeze": { "status": "rejected" }
+    },
+    "renewals": {
+      "create": { "by": "signed-in", "in": "@users", "require": { "status": "pending" } },
+      "update": [{ "by": ["owner", "role:manager@team"], "when": { "status": "pending" }, "to": { "status": ["done"] } }],
+      "delete": []
+    },
+    "deletion_requests": {
+      "create": { "by": "anyone", "in": "any", "require": { "status": "pending" } },
+      "update": [{ "by": ["owner", "role:manager@team"], "when": { "status": "pending" }, "to": { "status": ["done"] } }],
+      "delete": []
+    },
+    "store_captains": {
+      "create": { "by": ["role:merchant@users", "owner", "role:manager@team"], "in": "any" },
+      "update": [
+        { "by": "signed-in", "when": { "owner_id": "$caller" }, "fields": ["name", "phone", "photo", "vehicle", "is_active", "store_id", "user_id", "crew_gid"] },
+        { "by": ["owner", "role:manager@team"], "fields": ["name", "phone", "photo", "vehicle", "is_active", "suspended", "store_id", "owner_id", "user_id", "crew_gid"] }
+      ],
+      "delete": [{ "by": "signed-in", "when": { "owner_id": "$caller" } }, { "by": ["owner", "role:manager@team"] }]
+    },
+    "captain_requests": {
+      "create": { "by": "anyone", "in": "any", "require": { "status": "pending" } },
+      "update": [
+        { "by": "signed-in", "when": { "store_owner_id": "$caller" }, "fields": ["status"] },
+        { "by": ["owner", "role:manager@team"], "fields": ["status"] }
+      ],
+      "delete": [{ "by": "signed-in", "when": { "store_owner_id": "$caller" } }, { "by": ["owner", "role:manager@team"] }]
+    },
+    "banners": {
+      "create": { "by": ["owner", "role:manager@team"], "in": "any" },
+      "update": [{ "by": ["owner", "role:manager@team"], "fields": ["image", "title", "is_active", "placement", "placement_ref", "display", "frequency", "start_at", "end_at", "button_text", "button_type", "button_target", "button_store_id", "button_category", "button_store", "button_link", "link", "sort"] }],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "policies": {
+      "create": { "by": ["owner", "role:manager@team"], "in": "any" },
+      "update": [{ "by": ["owner", "role:manager@team"], "fields": ["title", "body"] }],
+      "delete": [{ "by": ["owner", "role:manager@team"] }]
+    },
+    "jobs": {
+      "create": { "by": ["role:merchant@users", "owner", "role:manager@team"], "in": "any", "require": { "status": "ready", "captain_id": null, "merchant_id": "$caller" } },
+      "update": [
+        { "by": "role:captain@team", "when": { "status": "ready" }, "to": { "status": ["accepted"], "captain_id": "$caller" } },
+        { "by": "role:captain@users", "when": { "status": "ready", "captain_id": null }, "to": { "status": ["accepted"], "captain_id": "$caller" } },
+        { "by": ["role:captain@team", "role:captain@users"], "when": { "captain_id": "$caller" }, "fields": ["captain_phone"] },
+        { "by": ["role:captain@team", "role:captain@users"], "when": { "captain_id": "$caller", "status": "accepted" }, "to": { "status": ["picked_up"] } },
+        { "by": ["role:captain@team", "role:captain@users"], "when": { "captain_id": "$caller", "status": "picked_up" }, "to": { "status": ["arrived"] } },
+        { "by": ["role:captain@team", "role:captain@users"], "when": { "captain_id": "$caller", "status": "accepted" }, "to": { "status": ["ready"], "captain_id": null } },
+        { "by": ["role:captain@team", "role:captain@users"], "when": { "captain_id": "$caller", "status": "picked_up" }, "to": { "status": ["ready"], "captain_id": null } },
+        { "by": ["role:captain@team", "role:captain@users"], "when": { "captain_id": "$caller", "status": "on_the_way" }, "to": { "status": ["arrived"] } },
+        { "by": ["role:captain@team", "role:captain@users"], "when": { "captain_id": "$caller", "status": "arrived" }, "to": { "status": ["delivered"] } },
+        { "by": "signed-in", "when": { "merchant_id": "$caller" }, "to": { "prep_stage": ["received", "preparing", "ready"] } },
+        { "by": "signed-in", "when": { "store_owner_id": "$caller" }, "to": { "prep_stage": ["received", "preparing", "ready"] } },
+        { "by": "signed-in", "when": { "merchant_id": "$caller", "status": "ready" }, "to": { "status": ["picked_up"] } },
+        { "by": "signed-in", "when": { "merchant_id": "$caller", "status": "accepted" }, "to": { "status": ["picked_up"] } },
+        { "by": "signed-in", "when": { "merchant_id": "$caller", "status": "picked_up" }, "to": { "status": ["arrived"] } },
+        { "by": "signed-in", "when": { "merchant_id": "$caller", "status": "on_the_way" }, "to": { "status": ["arrived"] } },
+        { "by": "signed-in", "when": { "merchant_id": "$caller", "status": "arrived" }, "to": { "status": ["delivered"] } },
+        { "by": ["owner", "role:manager@team"], "fields": ["status", "captain_id", "captain_phone", "prep_stage"] }
+      ],
+      "delete": [{ "by": ["owner", "role:manager@team"] }],
+      "freeze": { "status": "delivered" },
+      "stamp": { "captain_name": { "value": "callerName", "on": { "status": "accepted" } } }
+    }
+  }
+}
